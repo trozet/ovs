@@ -82,7 +82,6 @@
 #include "smap.h"
 #include "sset.h"
 #include "timeval.h"
-#include "tnl-neigh-cache.h"
 #include "tnl-ports.h"
 #include "unixctl.h"
 #include "util.h"
@@ -5915,7 +5914,6 @@ dpif_netdev_run(struct dpif *dpif)
     }
     ovs_rwlock_unlock(&dp->port_rwlock);
 
-    tnl_neigh_cache_run();
     tnl_port_map_run();
     new_tnl_seq = seq_read(tnl_conf_seq);
 
@@ -8060,10 +8058,9 @@ dp_execute_cb(void *aux_, struct dp_packet_batch *packets_,
                     dp_packet_batch_reset_cutlen(orig_packets_);
                 }
 
-                dp_packet_batch_apply_cutlen(packets_);
-
                 packet_count = dp_packet_batch_size(packets_);
                 netdev_pop_header(p->port->netdev, packets_);
+                dp_packet_batch_apply_cutlen(packets_);
                 packets_dropped =
                    packet_count - dp_packet_batch_size(packets_);
                 if (packets_dropped) {
